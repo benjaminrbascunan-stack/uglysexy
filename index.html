@@ -85,7 +85,7 @@
     #info .texto { max-width: 34em; font-size: 20px; line-height: 1.55; margin: 0;
       text-align: justify; text-align-last: left; hyphens: auto; -webkit-hyphens: auto; }
     #info .textos { display: flex; flex-direction: column; gap: 18px; width: 100%; max-width: 34em; }
-    #info .aca { border-bottom: 1px solid currentColor; line-height: 1.1; padding: 4px 2px; margin: -4px -2px; }
+    #info .aca { display: inline-block; text-decoration: none; border-bottom: 1px solid currentColor; line-height: 1.1; padding: 4px 2px; margin: -4px -2px; }
     #info .gif .frames { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
     #info .gif .frames img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
     #info .gif .frames img.on { opacity: 1; }
@@ -173,7 +173,7 @@
       <div class="textos">
         <p class="texto">Ugly Sexy es Juan + Benja. Dúo de DJs de Santiago.</p>
         <p class="texto">Todo partió en el verano de 2025 con un controlador y un par de Korg. Sus sets van sin género fijo y sin tomarse tan en serio.</p>
-        <p class="texto">Han tocado desde fiestas hasta pop ups de marcas.<br>Mejor escucharlo <button class="aca" type="button">acá</button></p>
+        <p class="texto">Han tocado desde fiestas hasta pop ups de marcas.<br>Mejor escucharlo <a class="aca" href="https://www.mixcloud.com/uglysexy/" target="_blank" rel="noopener">acá</a></p>
       </div>
       <!-- fotos pasando rápido, como gif -->
       <figure class="foto gif">
@@ -329,8 +329,8 @@
       if (!$("info").classList.contains("open")) return;
       frames[fi].classList.remove("on"); fi = (fi + 1) % frames.length; frames[fi].classList.add("on");
     }, 260);
-    // "acá": pone play si está en pausa
-    document.querySelector("#info .aca").onclick = () => { if (!document.body.classList.contains("started")) start(); else if (ready && !playing) w.play(); };
+    // "acá": abre Mixcloud en otra pestaña; pausa el de la web para que no suenen dos a la vez
+    document.querySelector("#info .aca").addEventListener("click", () => { if (ready && playing) w.togglePlay(); });
 
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") openPanel(null); });
     $("logo").onclick = () => {

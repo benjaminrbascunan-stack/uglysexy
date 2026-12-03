@@ -84,9 +84,15 @@
     #info .foto figcaption { margin-top: 10px; font-size: 14px; opacity: .5; letter-spacing: .1em; }
     #info .texto { max-width: 34em; font-size: 20px; line-height: 1.55; margin: 0;
       text-align: justify; text-align-last: left; hyphens: auto; -webkit-hyphens: auto; }
+    #info .textos { display: flex; flex-direction: column; gap: 18px; width: 100%; max-width: 34em; }
+    #info .aca { border-bottom: 1px solid currentColor; line-height: 1.1; padding: 4px 2px; margin: -4px -2px; }
+    #info .gif .frames { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+    #info .gif .frames img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+    #info .gif .frames img.on { opacity: 1; }
     #info .quienes { font-size: 15px; letter-spacing: .2em; line-height: 1.7; opacity: .6; margin: -32px 0 0; max-width: 30em; }
     #info .foto, #info .texto { opacity: 0; transform: translateY(14px); transition: opacity .9s ease, transform .9s ease; }
     #info.open .foto, #info.open .texto { opacity: 1; transform: none; }
+    #info.open .gif { transition-delay: .3s; }
     #info.open .texto { transition-delay: .15s; }
     /* Degradado blanco bajo el menú y el reproductor para que las fotos no se mezclen con ellos */
     nav { transition: opacity 1.8s ease, filter 1.8s ease, background .4s ease; }
@@ -163,20 +169,22 @@
   <section class="panel" id="info" aria-label="Proyecto">
     <div class="wrap">
       <button class="back" aria-label="Volver"><img src="logo.svg" alt=""></button>
-      <figure class="foto"><img src="fotos/01.jpg" alt="Juan y Benja saltando en una pieza" width="1600" height="1066">
-        <figcaption>foto: <a href="https://www.instagram.com/octavioskiaffos/" target="_blank" rel="noopener">@octavioskiaffos</a></figcaption></figure>
-      <p class="texto">Ugly Sexy es un dúo DJ de Santiago que arma sus sets con canciones memorables: clásicos que vuelven, temas nuevos que ya suenan a clásico y transiciones que nadie ve venir. Sin género fijo y sin tomarse tan en serio.</p>
-      <p class="quienes">juan + benja</p>
-      <figure class="foto"><img src="fotos/03.jpg" alt="Juan y Benja tocando en la cabina" width="1600" height="1066" loading="lazy"></figure>
-      <p class="texto">Dos amigos de Quilicura. El dúo nació en las fiestas de Temet: los viernes, una junta que partió con una máquina y un par de Korg y terminó siendo una fiesta chica con la música al centro.</p>
-      <figure class="foto"><img src="fotos/05.jpg" alt="Juan y Benja tocando frente a un fondo verde" width="1170" height="855" loading="lazy">
-        <figcaption>foto: <a href="https://www.instagram.com/facumap/" target="_blank" rel="noopener">@facumap</a></figcaption></figure>
-      <p class="texto">Tocan back to back, un tema cada uno, con la nostalgia como eje: recordar una época a través de una canción. Leen el lugar y arman el set desde ahí.</p>
-      <p class="quienes">para fans de daft punk, justice, the hellp, underscores, bassvictim y death grips</p>
-      <figure class="foto"><img src="fotos/02.jpg" alt="Juan y Benja sentados en el suelo" width="1600" height="1066" loading="lazy">
-        <figcaption>foto: <a href="https://www.instagram.com/octavioskiaffos/" target="_blank" rel="noopener">@octavioskiaffos</a></figcaption></figure>
-      <p class="texto">Han tocado en Radelica, Scrapworld, Duum y Opposite, con la productora Histerya y en eventos privados de gran convocatoria.</p>
-      <figure class="foto vertical"><img src="fotos/04.jpg" alt="Benja mezclando con Juan atrás" width="1114" height="1600" loading="lazy"></figure>
+      <figure class="foto"><img src="fotos/01.jpg" alt="Juan y Benja saltando en una pieza" width="1600" height="1066"></figure>
+      <div class="textos">
+        <p class="texto">Ugly Sexy es Juan + Benja. Dúo de DJs de Santiago.</p>
+        <p class="texto">Todo partió en el verano de 2025 con un controlador y un par de Korg. Sus sets van sin género fijo y sin tomarse tan en serio.</p>
+        <p class="texto">Han tocado desde fiestas hasta pop ups de marcas.<br>Mejor escucharlo <button class="aca" type="button">acá</button></p>
+      </div>
+      <!-- fotos pasando rápido, como gif -->
+      <figure class="foto gif">
+        <div class="frames">
+          <img src="fotos/03.jpg" alt="Juan y Benja tocando en la cabina" class="on">
+          <img src="fotos/05.jpg" alt="">
+          <img src="fotos/02.jpg" alt="">
+          <img src="fotos/04.jpg" alt="">
+        </div>
+        <figcaption>fotos: <a href="https://www.instagram.com/octavioskiaffos/" target="_blank" rel="noopener">@octavioskiaffos</a> · <a href="https://www.instagram.com/facumap/" target="_blank" rel="noopener">@facumap</a></figcaption>
+      </figure>
     </div>
   </section>
 
@@ -313,6 +321,16 @@
     };
     fechas();
     setInterval(fechas, 1000);
+
+    // gif de fotos: cambia cada 260 ms solo mientras la sección está abierta
+    const frames = [...document.querySelectorAll("#info .frames img")];
+    let fi = 0;
+    setInterval(() => {
+      if (!$("info").classList.contains("open")) return;
+      frames[fi].classList.remove("on"); fi = (fi + 1) % frames.length; frames[fi].classList.add("on");
+    }, 260);
+    // "acá": pone play si está en pausa
+    document.querySelector("#info .aca").onclick = () => { if (!document.body.classList.contains("started")) start(); else if (ready && !playing) w.play(); };
 
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") openPanel(null); });
     $("logo").onclick = () => {

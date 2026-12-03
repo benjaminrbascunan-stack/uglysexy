@@ -60,6 +60,20 @@
     .panel .label { font-size: 15px; opacity: .5; margin-top: 18px; }
     .panel .label:first-child { margin-top: 0; }
     .panel a { text-decoration: none; border-bottom: 1px solid currentColor; }
+    #fechas { gap: 46px; }
+    .fecha { display: flex; flex-direction: column; align-items: center; gap: 10px; transition: color .4s; }
+    .fecha p { margin: 0; }
+    .fecha .label { margin-top: 4px; }
+    .fecha.pasada { color: #c4c4c4; }               /* fechas que ya pasaron: gris deslavado */
+    .fecha.pasada .label { opacity: 1; }
+    /* 11 dic: brillo que recorre la fecha + cuenta regresiva */
+    .brillo { background: linear-gradient(100deg, var(--ink) 40%, #bdbdbd 50%, var(--ink) 60%) 0 0 / 300% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent; animation: brillo 4.5s linear infinite; }
+    @keyframes brillo { from { background-position: 100% 0; } to { background-position: 0 0; } }
+    .pasada .brillo { animation: none; background: none; color: inherit; }
+    .cuenta { font-size: 15px; letter-spacing: .2em; font-variant-numeric: tabular-nums lining-nums; }
+    .cuenta:empty { display: none; }
+    @media (prefers-reduced-motion: reduce) { .brillo { animation: none; background: none; color: inherit; } }
 
     /* Proyecto: segundo click en el logo. Pantalla blanca con scroll: foto, texto, foto */
     #info { justify-content: flex-start; overflow-y: auto; -webkit-overflow-scrolling: touch;
@@ -96,7 +110,7 @@
     #bar { flex: 1; height: 32px; display: flex; align-items: center; cursor: pointer; }
     #bar canvas { display: block; width: 100%; height: 26px; }
     #vol { width: 56px; accent-color: var(--ink); }
-    @media (max-width: 420px) { #vol { display: none; } .panel .big { font-size: 22px; letter-spacing: .2em; } nav { font-size: 17px; letter-spacing: .15em; padding-left: 8px; padding-right: 8px; } nav button { padding: 8px 6px; } }
+    @media (max-width: 420px) { #vol { display: none; } .panel .big { font-size: 22px; letter-spacing: .2em; } #fechas { gap: 34px; } nav { font-size: 17px; letter-spacing: .15em; padding-left: 8px; padding-right: 8px; } nav button { padding: 8px 6px; } }
 
     /* Si el navegador bloquea el play (iPhone a veces), mostramos el reproductor de Mixcloud */
     #mc { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 30; transform: translateX(-50%);
@@ -123,9 +137,23 @@
   </section>
 
   <section class="panel" id="fechas">
-    <p class="big">26 de noviembre</p>
-    <p>radelica</p>
-    <p class="label">lanzamiento tienda</p>
+    <!-- data-fin: cuando termina la fecha (hora de Chile); después de eso se ve en gris -->
+    <div class="fecha" data-fin="2026-11-27T06:00:00-03:00">
+      <p class="big">26 de noviembre</p>
+      <p>radelica</p>
+      <p class="label">lanzamiento tienda</p>
+    </div>
+    <div class="fecha" data-fin="2026-12-05T06:00:00-03:00">
+      <p class="big">4 de diciembre</p>
+      <p>temet friday night</p>
+      <p class="label"><a href="https://www.instagram.com/tttemet/" target="_blank" rel="noopener">@tttemet</a></p>
+    </div>
+    <div class="fecha especial" data-fin="2026-12-12T06:00:00-03:00" data-inicio="2026-12-11T00:00:00-03:00">
+      <p class="big brillo">11 de diciembre</p>
+      <p>temet</p>
+      <p class="label">lanzamiento</p>
+      <p class="cuenta" aria-live="off"></p>
+    </div>
   </section>
 
   <section class="panel" id="contacto">
@@ -268,6 +296,27 @@
     };
     navBtns.forEach((b) => b.onclick = () => openPanel(b.getAttribute("aria-pressed") === "true" ? null : b.dataset.panel));
     document.querySelectorAll(".panel").forEach((p) => p.onclick = (e) => { if (!e.target.closest("a")) openPanel(null); });
+    // fechas: gris si ya pasaron; cuenta regresiva para la fecha especial
+    const fechas = () => {
+      const now = Date.now();
+      document.querySelectorAll(".fecha").forEach((f) => {
+        const pasada = now > Date.parse(f.dataset.fin);
+        f.classList.toggle("pasada", pasada);
+        const c = f.querySelector(".cuenta");
+        if (!c) return;
+        const falta = Date.parse(f.dataset.inicio) - now;
+        if (pasada) c.textContent = "";
+        else if (falta <= 0) c.textContent = "es hoy";
+        else {
+          const t = Math.floor(falta / 1000), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600),
+                m = Math.floor(t % 3600 / 60), sec = t % 60, p2 = (n) => String(n).padStart(2, "0");
+          c.textContent = `faltan ${d}d ${p2(h)}h ${p2(m)}m ${p2(sec)}s`;
+        }
+      });
+    };
+    fechas();
+    setInterval(fechas, 1000);
+
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") openPanel(null); });
     $("logo").onclick = () => {
       if (!document.body.classList.contains("started")) return start();

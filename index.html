@@ -86,9 +86,22 @@
       text-align: justify; text-align-last: left; hyphens: auto; -webkit-hyphens: auto; }
     #info .textos { display: flex; flex-direction: column; gap: 18px; width: 100%; max-width: 34em; }
     #info .aca { display: inline-block; text-decoration: none; border-bottom: 1px solid currentColor; line-height: 1.1; padding: 4px 2px; margin: -4px -2px; }
-    #info .gif .frames { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+    #info .gif .frames { display: block; width: 100%; padding: 0; cursor: zoom-in; position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
     #info .gif .frames img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
     #info .gif .frames img.on { opacity: 1; }
+    /* mosaico negro: g = grande 2x2, h = horizontal 2x1, a = alta 1x2 */
+    #mosaico { position: fixed; inset: 0; z-index: 60; background: #000; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: calc(64px + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom));
+      opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility .45s; }
+    #mosaico.open { opacity: 1; visibility: visible; }
+    #mosaico .grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 17vw; grid-auto-flow: dense; gap: 6px; }
+    #mosaico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #mosaico .g { grid-column: span 2; grid-row: span 2; }
+    #mosaico .h { grid-column: span 2; }
+    #mosaico .a { grid-row: span 2; }
+    #mosaico .cerrar { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 14px; width: 44px; height: 44px; padding: 11px; color: #fff; z-index: 1; }
+    #mosaico .cerrar svg { width: 100%; height: 100%; display: block; }
+    @media (max-width: 700px) { #mosaico .grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 36vw; } }
     #info .quienes { font-size: 15px; letter-spacing: .2em; line-height: 1.7; opacity: .6; margin: -32px 0 0; max-width: 30em; }
     #info .foto, #info .texto { opacity: 0; transform: translateY(14px); transition: opacity .9s ease, transform .9s ease; }
     #info.open .foto, #info.open .texto { opacity: 1; transform: none; }
@@ -177,16 +190,34 @@
       </div>
       <!-- fotos pasando rápido, como gif -->
       <figure class="foto gif">
-        <div class="frames">
-          <img src="fotos/03.jpg" alt="Juan y Benja tocando en la cabina" class="on">
+        <button class="frames" type="button" aria-label="Ver todas las fotos">
+          <img src="fotos/03.jpg" alt="" class="on">
+          <img src="fotos/06.jpg" alt="">
           <img src="fotos/05.jpg" alt="">
+          <img src="fotos/07.jpg" alt="">
           <img src="fotos/02.jpg" alt="">
+          <img src="fotos/08.jpg" alt="">
           <img src="fotos/04.jpg" alt="">
-        </div>
+        </button>
         <figcaption>fotos: <a href="https://www.instagram.com/octavioskiaffos/" target="_blank" rel="noopener">@octavioskiaffos</a> · <a href="https://www.instagram.com/facumap/" target="_blank" rel="noopener">@facumap</a></figcaption>
       </figure>
     </div>
   </section>
+
+  <!-- mosaico: todas las fotos sobre negro -->
+  <div id="mosaico" role="dialog" aria-label="Fotos" aria-hidden="true">
+    <button class="cerrar" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M3 3 21 21M21 3 3 21" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    <div class="grid">
+      <img src="fotos/01.jpg" alt="Juan y Benja saltando en una pieza" class="g" loading="lazy">
+      <img src="fotos/04.jpg" alt="Benja mezclando con Juan atrás" class="a" loading="lazy">
+      <img src="fotos/06.jpg" alt="Juan y Benja en la cabina, en blanco y negro" loading="lazy">
+      <img src="fotos/08.jpg" alt="Manos sobre el mixer" loading="lazy">
+      <img src="fotos/03.jpg" alt="Juan y Benja tocando en la cabina" class="h" loading="lazy">
+      <img src="fotos/07.jpg" alt="Juan y Benja tocando con audífonos" class="g" loading="lazy">
+      <img src="fotos/05.jpg" alt="Juan y Benja tocando frente a un fondo verde" loading="lazy">
+      <img src="fotos/02.jpg" alt="Juan y Benja sentados en el suelo" loading="lazy">
+    </div>
+  </div>
 
   <div id="player" aria-label="Reproductor">
     <button id="toggle" aria-label="Play"></button>
@@ -332,7 +363,16 @@
     // "acá": abre Mixcloud en otra pestaña; pausa el de la web para que no suenen dos a la vez
     document.querySelector("#info .aca").addEventListener("click", () => { if (ready && playing) w.togglePlay(); });
 
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") openPanel(null); });
+    // mosaico: se abre tocando el gif, se cierra con la X o Esc
+    const mosaico = $("mosaico");
+    const setMosaico = (on) => { mosaico.classList.toggle("open", on); mosaico.setAttribute("aria-hidden", String(!on)); if (on) mosaico.scrollTop = 0; };
+    document.querySelector("#info .frames").addEventListener("click", () => setMosaico(true));
+    mosaico.querySelector(".cerrar").onclick = () => setMosaico(false);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (mosaico.classList.contains("open")) setMosaico(false); else openPanel(null);
+    });
     $("logo").onclick = () => {
       if (!document.body.classList.contains("started")) return start();
       $("info").scrollTop = 0;
